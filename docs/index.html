@@ -462,8 +462,8 @@
         <div id=canvas_shell>
             <div id=canvas_wrapper><canvas height=800 id=canvas oncontextmenu=event.preventDefault()
                     width=1200></canvas><button id=home type=button aria-label=Home><img src=graphics/home.svg alt=Home
-                        class=icon></button> <button id=open-tutorial type=button aria-label=Tutorial><img
-                        src=graphics/info.svg alt=Info class=icon></button></div>
+                        class=icon></button> 
+                    </div>
         </div>
         <div class=sidebar>
             <div class=description>Simulation settings:</div>
@@ -497,35 +497,8 @@
                         id=time_scale_val>100000</span></label> <input id=time_scale type=range max=190000 min=10000
                     step=1000 value=100000></div><button id=reset_btn type=button>↺ Restore defaults</button>
         </div>
-        <div class=open id=tutorial><button id=close-tutorial>✕</button>
-            <div class=tutorial-content>
-                <div class=tutorial-text>
-                    <h3>How tides are created</h3>
-                    <p>The main reason is that some parts of the planet's surface are further from the satellite than
-                        others, therefore they are pulled with a smaller force. This force, combined with an inertial
-                        force caused by the small oscillating movement of the Earth, creates the tidal forces. A very
-                        important point is that the tidal force acts mostly tangential to the Earth's surface, and water
-                        rises because it gets "squeezed" into one place and supports itself.</p>
-                    <h3>Most important parameters, and how to control them</h3>
-                    <p></p>
-                    <h4>Satellite distance</h4>The most important parameter, that's because the gravitational pull
-                    increases quadratically, therefore making the forces much stronger. So even a small change to the
-                    distance has a strong effect.<h4>Planet and satellite mass</h4>These parameters have opposite
-                    effects. While a bigger planet mass reduces tides by pulling the piled-up water down, a bigger
-                    satellite mass amplifies the tides by making the pulling force stronger.<h4>Planet radius</h4>This
-                    is quite interesting since it has several effects. First, it strengthens the tides, because the
-                    gravitational force on the surface is weaker (remember, we are only changing the radius — the mass
-                    stays constant). It can also drain certain areas, because the volume of water stays the same but now
-                    has to cover a larger surface area.<h4>Ocean height</h4>This one is pretty straightforward — it just
-                    changes the base water height compared to what it would be on a planet with the default radius.<h4>
-                        Scales</h4>Large scales are needed to make a simulation like this visually appealing, otherwise
-                    the tides would be almost invisible. I left some room for manual control, in case you want to see
-                    the effect more clearly without being fully constrained by the laws of physics.<h4>Others</h4>The
-                    other parameters, just like the scales, are purely visual.<p></p>
-                </div>
-                <div class=tutorial-image><img src=graphics/IMG_5094.jpeg></div>
-            </div>
-        </div>
+
+    
         <script>var Module = { canvas: document.getElementById("canvas") }, DEFAULTS = { planet_rad: .06378, satelite_rad: .017374, ocean_height: 3700, distance: 3.85, planet_mass: 597.2, satelite_mass: 7.35, ocean_scale: 200, tide_scale: 1e6, time_scale: 1e5 }, SUPERSCRIPT = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" }; function formatExp(e) { if (0 === e) return "0"; var t = Math.floor(Math.log10(Math.abs(e))); if (t >= -1 && t <= 4) { var n = Math.max(0, Math.min(3, 2 - t)); return e.toFixed(n) } var a = e / Math.pow(10, t); Math.abs(a) >= 9.995 && (a /= 10, t += 1); var i = String(t).split("").map((function (e) { return SUPERSCRIPT[e] || e })).join(""); return a.toFixed(2) + "×10" + i } var resizeViewportFn = null; function resizeCanvasToDisplaySize() { if (resizeViewportFn) { var e = document.getElementById("canvas"); if (e) { var t = e.getBoundingClientRect(); if (!(t.width < 1 || t.height < 1)) { var n = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2, a = Math.min(window.devicePixelRatio || 1, n), i = Math.max(1, Math.round(t.width * a)), r = Math.max(1, Math.round(t.height * a)); if (e.width !== i || e.height !== r) { window.Browser && "function" == typeof Browser.setCanvasSize ? Browser.setCanvasSize(i, r) : (e.width = i, e.height = r); try { resizeViewportFn(i, r) } catch (e) { console.error("resizeViewport call failed:", e) } } } } } } Module.onRuntimeInitialized = function () { var e = { planet_rad: Module.cwrap("set_planet_rad", null, ["number"]), satelite_rad: Module.cwrap("set_satelite_rad", null, ["number"]), distance: Module.cwrap("set_distance", null, ["number"]), planet_mass: Module.cwrap("set_planet_mass", null, ["number"]), satelite_mass: Module.cwrap("set_satelite_mass", null, ["number"]), ocean_height: Module.cwrap("set_ocean_height", null, ["number"]), ocean_scale: Module.cwrap("set_ocean_scale", null, ["number"]), tide_scale: Module.cwrap("set_tide_scale", null, ["number"]), time_scale: Module.cwrap("set_time_scale", null, ["number"]) }; function t(t, n) { document.getElementById(t).value = n, document.getElementById(t + "_val").textContent = formatExp(n), e[t](n) } Object.keys(e).forEach((function (e) { var n = document.getElementById(e); t(e, DEFAULTS[e]), n.addEventListener("input", (function () { t(e, parseFloat(n.value)) })) })), document.getElementById("reset_btn").addEventListener("click", (function () { Object.keys(e).forEach((function (e) { t(e, DEFAULTS[e]) })) })); var n = Module.cwrap("toggle_fdir", null, []); document.getElementById("toggle_fdir").addEventListener("change", (function () { n() })); var a = document.getElementById("canvas"), i = document.getElementById("home"), r = Module.cwrap("rot_camera", null, ["number", "number"]), o = Module.cwrap("zoom_camera", null, ["number"]), l = Module.cwrap("home_pos", null, ["number"]); i.addEventListener("click", (function (e) { e.preventDefault(), e.stopPropagation(), l() })); var s = new Map, d = !1, c = 0, u = 0, m = !1, p = 0; function v() { var e = Array.from(s.values()); if (e.length < 2) return 0; var t = e[0].x - e[1].x, n = e[0].y - e[1].y; return Math.sqrt(t * t + n * n) } function f() { d = !1, a.classList.remove("dragging") } function w(e) { if (s.delete(e.pointerId), 0 === s.size) f(), m = !1, p = 0; else if (1 === s.size) { m = !1; var t = Array.from(s.values())[0]; c = t.x, u = t.y, d = !0, a.classList.add("dragging") } try { a.releasePointerCapture(e.pointerId) } catch (e) { } e.preventDefault() } a.addEventListener("pointerdown", (function (e) { s.set(e.pointerId, { x: e.clientX, y: e.clientY }), a.setPointerCapture(e.pointerId), 1 === s.size && (d = !0, m = !1, c = e.clientX, u = e.clientY, a.classList.add("dragging")), 2 === s.size && (f(), m = !0, p = v()), e.preventDefault() })), a.addEventListener("pointermove", (function (e) { if (s.has(e.pointerId)) { if (s.set(e.pointerId, { x: e.clientX, y: e.clientY }), s.size >= 2) { if (!m) return m = !0, p = v(), void f(); var t = v(); if (p > 0 && t > 0) { var n = .012 * -(t - p); Math.abs(n) > .001 && o(n) } return p = t, void e.preventDefault() } if (1 === s.size && d) { var a = e.clientX - c, i = e.clientY - u; 0 === a && 0 === i || r(a, i), c = e.clientX, u = e.clientY, e.preventDefault() } } })), a.addEventListener("pointerup", w), a.addEventListener("pointercancel", w); if (a.addEventListener("wheel", (function (e) { e.preventDefault(), e.deltaY < 0 ? o(-.2) : e.deltaY > 0 && o(.2) }), { passive: !1 }), "function" == typeof Module._resizeViewport) { resizeViewportFn = Module.cwrap("resizeViewport", null, ["number", "number"]); var h = document.getElementById("canvas"); window.ResizeObserver ? new ResizeObserver((function () { requestAnimationFrame(resizeCanvasToDisplaySize) })).observe(h) : (window.addEventListener("resize", resizeCanvasToDisplaySize), window.addEventListener("orientationchange", (function () { setTimeout(resizeCanvasToDisplaySize, 200) }))), resizeCanvasToDisplaySize() } else console.warn("resizeViewport nie jest wyeksportowane w skompilowanym module — viewport nie będzie dynamicznie dopasowywany.") }; var tutorialWin = document.getElementById("tutorial"); function closeTutorial() { tutorialWin.classList.remove("open") } function openTutorial() { tutorialWin.classList.add("open") } document.getElementById("close-tutorial").addEventListener("click", (() => closeTutorial())), document.getElementById("open-tutorial").addEventListener("click", (() => openTutorial()))</script>
         <script async src=main.js></script>
     </body>
